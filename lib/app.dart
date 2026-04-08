@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'routes/app_routes.dart';
+import 'screens/burger_customize_screen.dart';
 import 'screens/customer_support_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/payment_screen.dart';
@@ -51,6 +52,12 @@ class DeliveryApp extends StatelessWidget {
     if (name == AppRoutes.customerSupport) {
       return MaterialPageRoute<void>(
         builder: (_) => const CustomerSupportScreen(),
+        settings: settings,
+      );
+    }
+    if (name == AppRoutes.burgerCustomize) {
+      return MaterialPageRoute<void>(
+        builder: (_) => const BurgerCustomizeScreen(),
         settings: settings,
       );
     }

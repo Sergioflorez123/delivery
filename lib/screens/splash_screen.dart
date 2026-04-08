@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../routes/app_routes.dart';
-import '../theme/foodgo_colors.dart';
 
-/// Frame Figma: **Splash screen**
+/// Frame Figma: **Splash screen** — gradiente rojo, logo Foodgo y burgers abajo (imagen en asset).
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -13,10 +11,12 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
+  static const _navDelay = Duration(milliseconds: 1400);
+
   @override
   void initState() {
     super.initState();
-    Future<void>.delayed(const Duration(milliseconds: 2200), () {
+    Future<void>.delayed(_navDelay, () {
       if (!mounted) return;
       Navigator.pushReplacementNamed(context, AppRoutes.home);
     });
@@ -24,30 +24,48 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Color de respaldo mientras pinta el PNG (rojo del gradiente inferior).
+    const fallbackRed = Color(0xFFC4151F);
+
     return Scaffold(
-      backgroundColor: FoodgoColors.surface,
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              'Foodgo',
-              style: GoogleFonts.lobster(
-                fontSize: 56,
-                color: FoodgoColors.textDark,
-              ),
-            ),
-            const SizedBox(height: 16),
-            const SizedBox(
-              width: 28,
-              height: 28,
-              child: CircularProgressIndicator(
-                color: FoodgoColors.primary,
-                strokeWidth: 3,
-              ),
-            ),
-          ],
-        ),
+      backgroundColor: fallbackRed,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/images/splash_hero.png',
+            fit: BoxFit.cover,
+            width: double.infinity,
+            height: double.infinity,
+            gaplessPlayback: true,
+            errorBuilder: (context, error, stackTrace) {
+              return Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0xFFFF6B6B),
+                      Color(0xFFE31837),
+                      Color(0xFFB01018),
+                    ],
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: const Text(
+                  'Foodgo',
+                  style: TextStyle(
+                    fontFamily: 'serif',
+                    fontSize: 52,
+                    fontWeight: FontWeight.w400,
+                    color: Colors.white,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
       ),
     );
   }

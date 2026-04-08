@@ -25,15 +25,72 @@ class _HomeScreenState extends State<HomeScreen> {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final screenW = MediaQuery.sizeOf(context).width;
     final avatarPx = (60 * dpr).round();
-    final heroW = ((screenW - 40).clamp(200.0, 430.0) * dpr).round().clamp(400, 900);
-    final heroH = (160 * dpr).round();
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
       backgroundColor: FoodgoColors.surface,
+      extendBody: true,
+      floatingActionButton: FloatingActionButton(
+        onPressed: () =>
+            Navigator.pushNamed(context, AppRoutes.burgerCustomize),
+        backgroundColor: FoodgoColors.primary,
+        elevation: 8,
+        shape: const CircleBorder(),
+        child: const Icon(Icons.add, color: Colors.white, size: 32),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      bottomNavigationBar: BottomAppBar(
+        color: FoodgoColors.primary,
+        elevation: 8,
+        height: 56 + bottomInset,
+        padding: EdgeInsets.only(bottom: bottomInset),
+        shape: const CircularNotchedRectangle(),
+        notchMargin: 10,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: _DockNavItem(
+                icon: Icons.home_rounded,
+                selected: true,
+                onTap: () {},
+              ),
+            ),
+            Expanded(
+              child: IconButton(
+                onPressed: () =>
+                    Navigator.pushNamed(context, AppRoutes.userProfile),
+                icon: const Icon(Icons.person_outline_rounded, color: Colors.white),
+                tooltip: 'Perfil',
+              ),
+            ),
+            const SizedBox(width: 56),
+            Expanded(
+              child: IconButton(
+                onPressed: () =>
+                    Navigator.pushNamed(context, AppRoutes.payment),
+                icon: const Icon(
+                  Icons.account_balance_wallet_outlined,
+                  color: Colors.white,
+                ),
+                tooltip: 'Pedidos',
+              ),
+            ),
+            Expanded(
+              child: IconButton(
+                onPressed: () =>
+                    Navigator.pushNamed(context, AppRoutes.popupMessage),
+                icon: const Icon(Icons.favorite_rounded, color: Colors.white),
+                tooltip: 'Favoritos',
+              ),
+            ),
+          ],
+        ),
+      ),
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
+          padding: EdgeInsets.fromLTRB(20, 12, 20, 100 + bottomInset),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -107,7 +164,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.search, color: FoodgoColors.textDark),
+                          Icon(Icons.search, color: FoodgoColors.textMuted),
                           const SizedBox(width: 10),
                           Text(
                             'Search',
@@ -139,37 +196,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 16),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: SizedBox(
-                  height: 160,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      CachedFigmaImage(
-                        imageUrl: FigmaImages.heroDecor,
-                        fit: BoxFit.cover,
-                        memCacheWidth: heroW,
-                        memCacheHeight: heroH,
-                      ),
-                      Container(
-                        alignment: Alignment.bottomCenter,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.transparent,
-                              Colors.black.withValues(alpha: 0.45),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               ),
               const SizedBox(height: 18),
               SizedBox(
@@ -206,14 +232,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisCount: 2,
                   mainAxisSpacing: 18,
                   crossAxisSpacing: 14,
-                  childAspectRatio: 0.72,
+                  childAspectRatio: 0.66,
                 ),
                 itemCount: gridProducts.length,
                 itemBuilder: (context, i) {
                   final p = gridProducts[i];
                   return _FoodCard(
                     product: p,
-                    thumbCacheWidth: (screenW * 0.48 * dpr).round().clamp(240, 720),
+                    thumbCacheWidth:
+                        (screenW * 0.48 * dpr).round().clamp(240, 720),
                     onTap: () => Navigator.pushNamed(
                       context,
                       AppRoutes.productById(p.id),
@@ -225,14 +252,44 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: _HomeTabBar(
-        onHome: () {},
-        onUser: () => Navigator.pushNamed(context, AppRoutes.userProfile),
-        onFab: () => Navigator.pushNamed(context, AppRoutes.productById(5)),
-        onComment: () =>
-            Navigator.pushNamed(context, AppRoutes.customerSupport),
-        onHeart: () =>
-            Navigator.pushNamed(context, AppRoutes.popupMessage),
+    );
+  }
+}
+
+/// Home activo con punto blanco debajo (como Figma).
+class _DockNavItem extends StatelessWidget {
+  const _DockNavItem({
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: Colors.white, size: 26),
+          if (selected) ...[
+            const SizedBox(height: 4),
+            Container(
+              width: 5,
+              height: 5,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ] else
+            const SizedBox(height: 9),
+        ],
       ),
     );
   }
@@ -256,61 +313,52 @@ class _FoodCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(20),
       elevation: 3,
       shadowColor: Colors.black26,
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Stack(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: AspectRatio(
-                      aspectRatio: 1.15,
-                      child: CachedFigmaImage(
-                        imageUrl: product.imageUrl,
-                        fit: BoxFit.cover,
-                        memCacheWidth: thumbCacheWidth,
-                        memCacheHeight: (thumbCacheWidth / 1.15).round(),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    top: 6,
-                    right: 6,
-                    child: Material(
-                      color: Colors.white.withValues(alpha: 0.95),
-                      borderRadius: BorderRadius.circular(10),
-                      child: const Padding(
-                        padding: EdgeInsets.all(6),
-                        child: Icon(
-                          Icons.favorite_border_rounded,
-                          size: 18,
-                          color: FoodgoColors.textDark,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Expanded(
-                child: Text(
-                  product.title,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.roboto(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: FoodgoColors.textDark,
-                    height: 1.25,
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: AspectRatio(
+                  aspectRatio: 1.12,
+                  child: CachedFigmaImage(
+                    imageUrl: product.imageUrl,
+                    fit: BoxFit.cover,
+                    memCacheWidth: thumbCacheWidth,
+                    memCacheHeight: (thumbCacheWidth / 1.12).round(),
                   ),
                 ),
               ),
+              const SizedBox(height: 10),
+              Text(
+                product.cardTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.roboto(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: FoodgoColors.textDark,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                product.cardSubtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.roboto(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w400,
+                  color: FoodgoColors.textMuted,
+                  height: 1.2,
+                ),
+              ),
+              const Spacer(),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   const Icon(
                     Icons.star_rounded,
@@ -321,94 +369,26 @@ class _FoodCard extends StatelessWidget {
                   Text(
                     product.rating,
                     style: GoogleFonts.roboto(
+                      fontSize: 14,
                       fontWeight: FontWeight.w500,
                       color: FoodgoColors.textDark,
                     ),
                   ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _HomeTabBar extends StatelessWidget {
-  const _HomeTabBar({
-    required this.onHome,
-    required this.onUser,
-    required this.onFab,
-    required this.onComment,
-    required this.onHeart,
-  });
-
-  final VoidCallback onHome;
-  final VoidCallback onUser;
-  final VoidCallback onFab;
-  final VoidCallback onComment;
-  final VoidCallback onHeart;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: FoodgoColors.primary,
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 88,
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.topCenter,
-            children: [
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 28, 16, 10),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      IconButton(
-                        onPressed: onHome,
-                        icon: const Icon(Icons.home_rounded, color: Colors.white),
-                      ),
-                      IconButton(
-                        onPressed: onUser,
-                        icon: const Icon(Icons.person_outline_rounded, color: Colors.white),
-                      ),
-                      const SizedBox(width: 48),
-                      IconButton(
-                        onPressed: onComment,
-                        icon: const Icon(Icons.chat_bubble_outline_rounded, color: Colors.white),
-                      ),
-                      IconButton(
-                        onPressed: onHeart,
-                        icon: const Icon(Icons.favorite_rounded, color: Colors.white),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned(
-                top: -26,
-                child: Material(
-                  elevation: 6,
-                  shadowColor: Colors.black45,
-                  shape: const CircleBorder(),
-                  color: FoodgoColors.primary,
-                  child: InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: onFab,
-                    child: const SizedBox(
-                      width: 64,
-                      height: 64,
-                      child: Icon(Icons.add, color: Colors.white, size: 32),
+                  const Spacer(),
+                  IconButton(
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 36,
+                      minHeight: 36,
+                    ),
+                    onPressed: () {},
+                    icon: const Icon(
+                      Icons.favorite_border_rounded,
+                      size: 22,
+                      color: FoodgoColors.textDark,
                     ),
                   ),
-                ),
+                ],
               ),
             ],
           ),

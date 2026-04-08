@@ -4,6 +4,8 @@ class CatalogProduct {
   const CatalogProduct({
     required this.id,
     required this.title,
+    required this.cardTitle,
+    required this.cardSubtitle,
     required this.rating,
     required this.imageUrl,
     required this.description,
@@ -13,23 +15,26 @@ class CatalogProduct {
   });
 
   final int id;
+  /// Título en pantalla de detalle (línea completa).
   final String title;
+  /// Primera línea en la tarjeta del home (negrita), p. ej. "Cheeseburger".
+  final String cardTitle;
+  /// Segunda línea en la tarjeta (gris), p. ej. "Wendy's Burger".
+  final String cardSubtitle;
   final String rating;
   final String imageUrl;
-  /// Texto literal del diseño Figma (pantalla de detalle).
   final String description;
   final int prepMinutes;
-  /// Precio por unidad; total = pricePerUnit * porción (coincide con el mock al abrir).
   final double pricePerUnit;
-  /// Porción inicial como en cada diseño (1, 2 o 4).
   final int initialPortion;
 }
 
-/// Textos y datos alineados a las pantallas **product 1–4** del template Figma.
 const List<CatalogProduct> kCatalogProducts = [
   CatalogProduct(
     id: 1,
     title: "Cheeseburger Wendy's Burger",
+    cardTitle: 'Cheeseburger',
+    cardSubtitle: "Wendy's Burger",
     rating: '4.9',
     imageUrl: FigmaImages.product1,
     description:
@@ -41,6 +46,8 @@ const List<CatalogProduct> kCatalogProducts = [
   CatalogProduct(
     id: 2,
     title: 'Hamburger Veggie Burger',
+    cardTitle: 'Hamburger',
+    cardSubtitle: 'Veggie Burger',
     rating: '4.8',
     imageUrl: FigmaImages.product2,
     description:
@@ -52,6 +59,8 @@ const List<CatalogProduct> kCatalogProducts = [
   CatalogProduct(
     id: 3,
     title: 'Hamburger Chicken Burger',
+    cardTitle: 'Hamburger',
+    cardSubtitle: 'Chicken Burger',
     rating: '4.6',
     imageUrl: FigmaImages.product3,
     description:
@@ -63,6 +72,8 @@ const List<CatalogProduct> kCatalogProducts = [
   CatalogProduct(
     id: 4,
     title: 'Fried Chicken Burger',
+    cardTitle: 'Hamburger',
+    cardSubtitle: 'Fried Chicken Burger',
     rating: '4.5',
     imageUrl: FigmaImages.product4,
     description:
@@ -74,6 +85,8 @@ const List<CatalogProduct> kCatalogProducts = [
   CatalogProduct(
     id: 5,
     title: 'Combo especial Foodgo',
+    cardTitle: 'Combo',
+    cardSubtitle: 'Foodgo',
     rating: '4.7',
     imageUrl: FigmaImages.heroDecor,
     description:
