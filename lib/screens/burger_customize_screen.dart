@@ -28,10 +28,10 @@ class _BurgerCustomizeScreenState extends State<BurgerCustomizeScreen> {
   ];
 
   static const _sides = [
-    _ExtraItem('Fries', CustomizeExtraImages.fries),
-    _ExtraItem('Coleslaw', CustomizeExtraImages.coleslaw),
-    _ExtraItem('Salad', CustomizeExtraImages.salad),
-    _ExtraItem('Onion', CustomizeExtraImages.onionRings),
+    _ExtraItem('Fries', CustomizeExtraImages.sideFries),
+    _ExtraItem('Coleslaw', CustomizeExtraImages.sideColeslaw),
+    _ExtraItem('Lettuce', CustomizeExtraImages.sideLettuce),
+    _ExtraItem('Onion rings', CustomizeExtraImages.sideOnionRings),
   ];
 
   double get _total {
@@ -241,26 +241,11 @@ class _BurgerCustomizeScreenState extends State<BurgerCustomizeScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  SizedBox(
+                  _HorizontalExtraRow(
                     height: 176,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: _toppings.length,
-                      separatorBuilder: (context, index) =>
-                          const SizedBox(width: 12),
-                      itemBuilder: (context, i) {
-                        final t = _toppings[i];
-                        final on = _toppingsOn.contains(t.id);
-                        return _ExtraCard(
-                          item: t,
-                          selected: on,
-                          memCachePx: (118 * MediaQuery.devicePixelRatioOf(context))
-                              .round()
-                              .clamp(200, 500),
-                          onToggle: () => _toggle(_toppingsOn, t.id),
-                        );
-                      },
-                    ),
+                    items: _toppings,
+                    selected: _toppingsOn,
+                    onToggle: (id) => _toggle(_toppingsOn, id),
                   ),
                   const SizedBox(height: 24),
                   Text(
@@ -272,26 +257,11 @@ class _BurgerCustomizeScreenState extends State<BurgerCustomizeScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  SizedBox(
+                  _HorizontalExtraRow(
                     height: 176,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: _sides.length,
-                      separatorBuilder: (context, index) =>
-                          const SizedBox(width: 12),
-                      itemBuilder: (context, i) {
-                        final s = _sides[i];
-                        final on = _sidesOn.contains(s.id);
-                        return _ExtraCard(
-                          item: s,
-                          selected: on,
-                          memCachePx: (118 * MediaQuery.devicePixelRatioOf(context))
-                              .round()
-                              .clamp(200, 500),
-                          onToggle: () => _toggle(_sidesOn, s.id),
-                        );
-                      },
-                    ),
+                    items: _sides,
+                    selected: _sidesOn,
+                    onToggle: (id) => _toggle(_sidesOn, id),
                   ),
                 ],
               ),
@@ -309,9 +279,79 @@ class _BurgerCustomizeScreenState extends State<BurgerCustomizeScreen> {
   }
 }
 
+/// Fila horizontal de extras con separadores verticales solo **entre** tarjetas (sin raya a la izquierda de la primera).
+class _HorizontalExtraRow extends StatelessWidget {
+  const _HorizontalExtraRow({
+    required this.height,
+    required this.items,
+    required this.selected,
+    required this.onToggle,
+  });
+
+  final double height;
+  final List<_ExtraItem> items;
+  final Set<String> selected;
+  final void Function(String id) onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final memCachePx = (118 * dpr).round().clamp(200, 500);
+
+    return SizedBox(
+      height: height,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.zero,
+        clipBehavior: Clip.none,
+        itemCount: items.length,
+        separatorBuilder: (context, index) =>
+            _BetweenCardsDivider(height: height),
+        itemBuilder: (context, i) {
+          final item = items[i];
+          return _ExtraCard(
+            item: item,
+            selected: selected.contains(item.id),
+            memCachePx: memCachePx,
+            onToggle: () => onToggle(item.id),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _BetweenCardsDivider extends StatelessWidget {
+  const _BetweenCardsDivider({required this.height});
+
+  final double height;
+
+  static const double _gapWidth = 14;
+
+  @override
+  Widget build(BuildContext context) {
+    final lineHeight = (height * 0.72).clamp(96.0, 140.0);
+    return SizedBox(
+      width: _gapWidth,
+      height: height,
+      child: Center(
+        child: Container(
+          width: 2,
+          height: lineHeight,
+          decoration: BoxDecoration(
+            color: FoodgoColors.primary.withValues(alpha: 0.9),
+            borderRadius: BorderRadius.circular(1),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ExtraItem {
   const _ExtraItem(this.id, this.imageUrl);
   final String id;
+  /// URL de red o ruta `assets/...` (side options).
   final String imageUrl;
 }
 
@@ -404,12 +444,18 @@ class _ExtraCard extends StatelessWidget {
                   color: Colors.white,
                   padding: const EdgeInsets.all(6),
                   alignment: Alignment.center,
-                  child: CachedFigmaImage(
-                    imageUrl: item.imageUrl,
-                    fit: BoxFit.contain,
-                    memCacheWidth: memCachePx,
-                    memCacheHeight: memCachePx,
-                  ),
+                  child: item.imageUrl.startsWith('assets/')
+                      ? Image.asset(
+                          item.imageUrl,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.high,
+                        )
+                      : CachedFigmaImage(
+                          imageUrl: item.imageUrl,
+                          fit: BoxFit.contain,
+                          memCacheWidth: memCachePx,
+                          memCacheHeight: memCachePx,
+                        ),
                 ),
               ),
               Container(

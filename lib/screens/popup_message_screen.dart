@@ -3,65 +3,86 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/foodgo_colors.dart';
 
-/// Frame Figma: **Pop up message** (pantalla modal de confirmación).
+/// Modal de confirmación tras el pago (Figma: **Success!**).
 class PopupMessageScreen extends StatelessWidget {
   const PopupMessageScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black54,
+      backgroundColor: Colors.black.withValues(alpha: 0.35),
       body: SafeArea(
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 28),
+            padding: const EdgeInsets.symmetric(horizontal: 32),
             child: Material(
+              elevation: 16,
+              shadowColor: Colors.black26,
               borderRadius: BorderRadius.circular(24),
               color: FoodgoColors.surface,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
+                padding: const EdgeInsets.fromLTRB(28, 36, 28, 28),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.check_circle_rounded,
-                      size: 64,
-                      color: FoodgoColors.primary,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      '¡Listo!',
-                      style: GoogleFonts.poppins(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w600,
-                        color: FoodgoColors.textDark,
+                    Container(
+                      width: 88,
+                      height: 88,
+                      decoration: const BoxDecoration(
+                        color: FoodgoColors.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.check_rounded,
+                        color: Colors.white,
+                        size: 52,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 28),
                     Text(
-                      'Tu pago se procesó correctamente. Pronto recibirás tu pedido.',
+                      'Success !',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.roboto(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
+                        color: FoodgoColors.primary,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Text(
+                      'Your payment was successful.\n'
+                      'A receipt for this purchase has\n'
+                      'been sent to your email.',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.roboto(
                         fontSize: 15,
+                        fontWeight: FontWeight.w400,
                         color: FoodgoColors.textMuted,
-                        height: 1.4,
+                        height: 1.5,
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 32),
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton(
                         style: FilledButton.styleFrom(
                           backgroundColor: FoodgoColors.primary,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(16),
                           ),
+                          elevation: 0,
                         ),
                         onPressed: () => Navigator.of(context).pop(),
                         child: Text(
-                          'Entendido',
-                          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+                          'Go Back',
+                          style: GoogleFonts.roboto(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.3,
+                          ),
                         ),
                       ),
                     ),

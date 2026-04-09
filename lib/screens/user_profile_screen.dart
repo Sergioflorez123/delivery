@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../data/figma_images.dart';
+import '../routes/app_routes.dart';
 import '../theme/foodgo_colors.dart';
 import '../widgets/cached_figma_image.dart';
 
@@ -60,23 +61,32 @@ class UserProfileScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 32),
-          _item(Icons.location_on_outlined, 'Direcciones'),
-          _item(Icons.payment_outlined, 'Métodos de pago'),
-          _item(Icons.notifications_outlined, 'Notificaciones'),
-          _item(Icons.help_outline, 'Ayuda'),
+          _item(Icons.location_on_outlined, 'Direcciones', onTap: () {}),
+          _item(
+            Icons.payment_outlined,
+            'Métodos de pago',
+            onTap: () => Navigator.pushNamed(context, AppRoutes.payment),
+          ),
+          _item(Icons.notifications_outlined, 'Notificaciones', onTap: () {}),
+          _item(
+            Icons.help_outline,
+            'Ayuda',
+            onTap: () =>
+                Navigator.pushNamed(context, AppRoutes.customerSupport),
+          ),
         ],
       ),
     );
   }
 
-  Widget _item(IconData icon, String label) {
+  Widget _item(IconData icon, String label, {required VoidCallback onTap}) {
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       child: ListTile(
         leading: Icon(icon, color: FoodgoColors.primary),
         title: Text(label, style: GoogleFonts.roboto()),
         trailing: const Icon(Icons.chevron_right),
-        onTap: () {},
+        onTap: onTap,
       ),
     );
   }

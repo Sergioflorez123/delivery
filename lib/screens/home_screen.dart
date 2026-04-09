@@ -67,13 +67,15 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(width: 56),
             Expanded(
               child: IconButton(
-                onPressed: () =>
-                    Navigator.pushNamed(context, AppRoutes.payment),
+                onPressed: () => Navigator.pushNamed(
+                  context,
+                  AppRoutes.customerSupport,
+                ),
                 icon: const Icon(
-                  Icons.account_balance_wallet_outlined,
+                  Icons.headset_mic_outlined,
                   color: Colors.white,
                 ),
-                tooltip: 'Pedidos',
+                tooltip: 'Soporte',
               ),
             ),
             Expanded(
@@ -183,10 +185,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: FoodgoColors.primary,
                     borderRadius: BorderRadius.circular(20),
                     child: InkWell(
-                      onTap: () => Navigator.pushNamed(
-                        context,
-                        AppRoutes.payment,
-                      ),
+                      onTap: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Filtros próximamente'),
+                          ),
+                        );
+                      },
                       borderRadius: BorderRadius.circular(20),
                       child: const SizedBox(
                         width: 56,
